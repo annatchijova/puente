@@ -80,6 +80,26 @@ The full capability and gap list is in
 > data on your machine. See
 > [Before putting real clinical data in this](TECHNICAL.md#before-putting-real-clinical-data-in-this).
 
+## On the interface being plain
+
+The visual restraint is a decision, not an unfinished state.
+
+PUENTE is read by someone who has just been handed a result they do not
+understand, or by a professional moving through a list of patients.
+Both are already carrying load. Animation, saturated colour, badges
+competing for attention and density for its own sake all cost something
+in that context, and what they cost is attention that should be on the
+document.
+
+So: one accent colour, semantic colour reserved for status and never
+decoration, severity always carried by text so a badge is never only a
+colour, and collapsed sections wherever detail is optional. The most
+visually prominent thing on a record is the clinical text itself.
+
+Where the interface is loud, it is deliberate — an unverifiable
+citation, a broken seal, an overdue order. Keeping everything else quiet
+is what makes those legible.
+
 ## Why not just summarize the PDF
 
 | Typical PDF / chatbot summarizer | PUENTE |
@@ -129,21 +149,107 @@ contradiction flagging, an explainability/provenance panel, and a
 tamper-evident audit trail). See [`docs/levels.md`](docs/levels.md) for
 what each level adds. Data used anywhere in this repo is fictional.
 
-## Try it
+## Run it yourself
 
-**Live demo:** [puente-pi-mauve.vercel.app](https://puente-pi-mauve.vercel.app) —
-sign in with one of the fictional demo accounts in
-[`TECHNICAL.md`](TECHNICAL.md#demo-accounts) (no real patient data,
-Firebase project on the free Spark plan).
+There is no backend service to deploy — PUENTE is a Next.js frontend and
+Firebase (Firestore, Auth, AI Logic). "Running the backend" means either
+pointing it at the local Firebase emulators, or at a Firebase project of
+your own.
 
-To run it yourself:
+**Prerequisites:** Node.js 20+, and Java (the Firestore emulator needs
+it). For on-device inference, a Chrome with Built-in AI available;
+without it the app falls back to cloud inference and says so on each
+draft.
+
+### Option A — fully local (recommended, and the only safe way to use your own documents)
+
+Nothing written here leaves your machine. Storage and sign-in both run
+on localhost.
 
 ```bash
-cd web
+git clone https://github.com/annatchijova/puente.git
+cd puente/web
 npm install
-cp .env.local.example .env.local   # fill in your own Firebase project config
-npm run dev
+
+cp .env.local.example .env.local
+# Add NEXT_PUBLIC_FIREBASE_USE_EMULATOR=true to .env.local.
+# The other NEXT_PUBLIC_FIREBASE_* values are only needed if you also
+# want cloud inference; leave them blank for an on-device-only run.
 ```
+
+Then, in three terminals (or background the first two):
+
+```bash
+npm run emulators      # Firestore :8089, Auth :9099, emulator UI :4000
+npm run seed:emulator  # fictional patients, documents and demo accounts
+npm run dev:local      # http://localhost:3000
+```
+
+Sign in with any account listed on the sign-in page — password
+`puente-demo-2026`. The emulators hold no data between restarts, so
+re-run `seed:emulator` after each `emulators` start.
+
+### Option B — against your own Firebase project
+
+Needed only if you want to deploy it, or exercise the cloud inference
+path with your own quota. Create a Firebase project (the free Spark plan
+is enough), enable Firestore, Email/Password auth, and AI Logic, then:
+
+```bash
+cp .env.local.example .env.local   # fill in your own NEXT_PUBLIC_FIREBASE_* values
+npx firebase deploy --only firestore:rules
+
+# Seeds the real project. Requires application-default credentials with
+# write access, e.g. `gcloud auth application-default login`.
+npx tsx scripts/seed.ts
+npx tsx scripts/seed-auth-users.ts
+
+npm run dev            # http://localhost:3000
+```
+
+Cloud inference also requires App Check on `firebaseml.googleapis.com`.
+Register a debug token under Firebase Console → App Check → your web app
+→ Manage debug tokens, and put it in
+`NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN`. Without it, cloud-path
+requests fail `401 UNAUTHENTICATED` while on-device keeps working — a
+failure that is invisible on a machine where on-device is available.
+
+### Using it
+
+Signed in as a professional, on a patient record:
+
+1. **Add a document** — paste text, or pick a PDF to pull its text layer
+   into the field. Read what came out before sealing it; extraction
+   flattens tables. "Seal and add" hashes and stores it, permanently.
+2. **Draft a plain-language explanation** on any document. Each sentence
+   arrives with the span of the source that backs it, or marked
+   unjustified. The badge says whether it ran on-device or in the cloud.
+3. **Save it to the record** once you have read it. From then on the
+   patient sees it, and every citation is re-checked against the
+   document each time it is displayed.
+4. Request a **second opinion**, advance an **order** through its
+   states, flag a **contradiction** between two documents, and read the
+   **audit trail** at the bottom.
+
+Signed in as a patient, the same record is read-only: documents, their
+explanations, and the order states — no authoring, no second opinions.
+
+### Tests
+
+```bash
+npm run test:rules   # 44 Firestore rules tests against the emulator
+```
+
+Twenty of those are adversarial, written from the point of view of a
+treating professional calling Firestore directly rather than an
+outsider. They are the regression net for the security review described
+in [`TECHNICAL.md`](TECHNICAL.md#verification-on-read).
+
+### Live demo
+
+[puente-pi-mauve.vercel.app](https://puente-pi-mauve.vercel.app) — the
+sign-in page lists the fictional demo accounts. Fictional data only; see
+the warning above about putting anything real into it.
 
 ## A note on where this stands
 

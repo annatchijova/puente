@@ -176,12 +176,22 @@ npm run seed:emulator  # fictional patients, documents and demo accounts
 npm run dev:local      # NEXT_PUBLIC_FIREBASE_USE_EMULATOR=true
 ```
 
-`lib/firebase.ts` then points Firestore and Auth at localhost and skips
-App Check (there is no App Check emulator, and the gate does not apply to
-local Firestore). Point 3 still stands regardless: **Firebase AI Logic has
-no emulator.** If the SDK routes a generation to the cloud, the document
-text reaches the Gemini Developer API even in local mode. Each generated
-draft reports which path actually ran, so check the badge.
+`lib/firebase.ts` then points Firestore and Auth at the emulators under
+the project id `puente-local`. **No Firebase project is needed for this
+path**: the `NEXT_PUBLIC_FIREBASE_*` values may be left blank and local
+placeholders are substituted, because the emulators authenticate nothing
+— the Auth SDK merely refuses to construct without a non-empty `apiKey`.
+
+App Check still initializes in local mode when a debug token is present.
+It gates the AI Logic endpoint, which has no emulator and is reached
+over the network regardless; skipping it locally made cloud inference
+fail `401` while on-device kept working, which is the same invisible
+breakage that hid the original App Check bug.
+
+Point 3 above still stands: **Firebase AI Logic has no emulator.** If
+the SDK routes a generation to the cloud, the document text reaches the
+Gemini Developer API even in local mode. Each generated draft reports
+which path actually ran, so check the badge.
 
 ## Verification on read
 

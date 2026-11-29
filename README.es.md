@@ -83,6 +83,27 @@ La lista completa de capacidades y faltantes está en
 > tu máquina. Ver
 > [Before putting real clinical data in this](TECHNICAL.md#before-putting-real-clinical-data-in-this).
 
+## Sobre que la interfaz sea sobria
+
+La contención visual es una decisión, no un estado inacabado.
+
+A PUENTE lo lee alguien a quien acaban de entregarle un resultado que no
+entiende, o una profesional atravesando una lista de pacientes. Las dos
+ya vienen cargadas. La animación, el color saturado, los badges
+compitiendo por atención y la densidad porque sí tienen un costo en ese
+contexto, y lo que cuestan es atención que debería estar en el
+documento.
+
+Entonces: un solo color de acento, color semántico reservado para estado
+y nunca decorativo, la severidad siempre dicha con texto para que un
+badge no sea nunca solo un color, y secciones colapsadas donde el
+detalle es opcional. Lo más prominente de un expediente es el texto
+clínico mismo.
+
+Donde la interfaz grita, es a propósito — una cita no verificable, un
+sello roto, una orden vencida. Mantener todo lo demás callado es lo que
+los vuelve legibles.
+
 ## Por qué no alcanza con resumir el PDF
 
 | Resumidor de PDF / chatbot típico | PUENTE |
@@ -134,21 +155,116 @@ de explicabilidad/proveniencia, y un registro de auditoría a prueba de
 manipulación). Ver [`docs/levels.md`](docs/levels.md) para el detalle de
 cada nivel. Los datos usados en este repositorio son ficticios.
 
-## Probarlo
+## Correrlo vos misma
 
-**Demo en vivo:** [puente-pi-mauve.vercel.app](https://puente-pi-mauve.vercel.app) —
-iniciá sesión con una de las cuentas ficticias de demo en
-[`TECHNICAL.md`](TECHNICAL.md#demo-accounts) (sin datos reales de pacientes,
-proyecto de Firebase en el plan gratuito Spark).
+No hay un servicio de backend que desplegar — PUENTE es un frontend
+Next.js más Firebase (Firestore, Auth, AI Logic). "Levantar el backend"
+significa apuntarlo a los emuladores locales de Firebase, o a un
+proyecto Firebase propio.
 
-Para correrlo vos misma:
+**Requisitos:** Node.js 20+, y Java (lo necesita el emulador de
+Firestore). Para inferencia on-device, un Chrome con Built-in AI
+disponible; sin eso la app cae a inferencia en la nube y lo informa en
+cada borrador.
+
+### Opción A — todo local (recomendada, y la única forma segura de usar documentos propios)
+
+Nada de lo que escribas sale de tu máquina. El almacenamiento y el
+inicio de sesión corren en localhost.
 
 ```bash
-cd web
+git clone https://github.com/annatchijova/puente.git
+cd puente/web
 npm install
-cp .env.local.example .env.local   # completar con tu propio proyecto de Firebase
-npm run dev
+
+cp .env.local.example .env.local
+# Agregá NEXT_PUBLIC_FIREBASE_USE_EMULATOR=true en .env.local.
+# Las demás variables NEXT_PUBLIC_FIREBASE_* solo hacen falta si además
+# querés inferencia en la nube; dejalas vacías para un uso on-device.
 ```
+
+Después, en tres terminales (o mandando las dos primeras a segundo
+plano):
+
+```bash
+npm run emulators      # Firestore :8089, Auth :9099, UI del emulador :4000
+npm run seed:emulator  # pacientes, documentos y cuentas demo ficticias
+npm run dev:local      # http://localhost:3000
+```
+
+Entrá con cualquiera de las cuentas que lista la pantalla de login —
+contraseña `puente-demo-2026`. Los emuladores no guardan datos entre
+reinicios, así que volvé a correr `seed:emulator` después de cada
+`emulators`.
+
+### Opción B — contra un proyecto Firebase propio
+
+Solo hace falta si querés desplegarlo, o ejercitar el camino de
+inferencia en la nube con tu propia cuota. Creá un proyecto en Firebase
+(alcanza el plan gratuito Spark), habilitá Firestore, autenticación por
+email/contraseña y AI Logic, y después:
+
+```bash
+cp .env.local.example .env.local   # completar con tus NEXT_PUBLIC_FIREBASE_*
+npx firebase deploy --only firestore:rules
+
+# Siembra el proyecto real. Requiere credenciales por defecto de
+# aplicación con permiso de escritura, p. ej.
+# `gcloud auth application-default login`.
+npx tsx scripts/seed.ts
+npx tsx scripts/seed-auth-users.ts
+
+npm run dev            # http://localhost:3000
+```
+
+La inferencia en la nube además requiere App Check en
+`firebaseml.googleapis.com`. Registrá un token de depuración en Firebase
+Console → App Check → tu app web → Manage debug tokens, y ponelo en
+`NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN`. Sin eso, las peticiones por
+el camino de nube fallan con `401 UNAUTHENTICATED` mientras on-device
+sigue andando — una falla invisible en una máquina donde on-device está
+disponible.
+
+### Cómo se usa
+
+Con sesión de profesional, sobre el expediente de una paciente:
+
+1. **Agregar un documento** — pegá texto, o elegí un PDF para volcar su
+   capa de texto al campo. Leé lo que salió antes de sellarlo; la
+   extracción aplana las tablas. "Seal and add" lo hashea y lo guarda,
+   de forma permanente.
+2. **Generar una explicación en lenguaje llano** sobre cualquier
+   documento. Cada frase llega con el fragmento de la fuente que la
+   respalda, o marcada como no justificada. El badge dice si corrió
+   on-device o en la nube.
+3. **Guardarla en el expediente** una vez que la leíste. Desde ahí la ve
+   la paciente, y cada cita se vuelve a verificar contra el documento
+   cada vez que se muestra.
+4. Pedir una **segunda opinión**, avanzar una **orden** por sus estados,
+   marcar una **contradicción** entre dos documentos, y leer el
+   **registro de auditoría** al pie.
+
+Con sesión de paciente, el mismo expediente es de solo lectura:
+documentos, sus explicaciones y los estados de las órdenes — sin
+autoría, sin segundas opiniones.
+
+### Tests
+
+```bash
+npm run test:rules   # 44 tests de reglas de Firestore contra el emulador
+```
+
+Veinte de esos son adversariales, escritos desde el punto de vista de
+una profesional tratante llamando a Firestore directamente, no de una
+persona externa. Son la red de regresión de la revisión de seguridad
+descrita en [`TECHNICAL.md`](TECHNICAL.md#verification-on-read) (en
+inglés).
+
+### Demo en vivo
+
+[puente-pi-mauve.vercel.app](https://puente-pi-mauve.vercel.app) — la
+pantalla de login lista las cuentas ficticias de demo. Solo datos
+ficticios; ver arriba la advertencia sobre poner algo real ahí.
 
 ## Una nota sobre en qué estado está esto
 

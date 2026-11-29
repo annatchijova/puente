@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:rules": "firebase emulators:exec --project puente-hackathon-36b4a --only firestore \"vitest run\"",
-    "emulators": "firebase emulators:start --project puente-hackathon-36b4a --only firestore,auth",
-    "seed:emulator": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8089 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_PROJECT_ID=puente-hackathon-36b4a tsx scripts/seed.ts && FIRESTORE_EMULATOR_HOST=127.0.0.1:8089 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_PROJECT_ID=puente-hackathon-36b4a tsx scripts/seed-auth-users.ts",
+    "test:rules": "firebase emulators:exec --project puente-local --only firestore \"vitest run\"",
+    "emulators": "firebase emulators:start --project puente-local --only firestore,auth",
+    "seed:emulator": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8089 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_PROJECT_ID=puente-local tsx scripts/seed.ts && FIRESTORE_EMULATOR_HOST=127.0.0.1:8089 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_PROJECT_ID=puente-local tsx scripts/seed-auth-users.ts",
     "dev:local": "NEXT_PUBLIC_FIREBASE_USE_EMULATOR=true next dev"
   },
   "dependencies": {
