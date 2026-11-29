@@ -7,7 +7,7 @@
  *
  * Usage: npx tsx scripts/seed.ts
  * Requires: gcloud application-default credentials for a principal with
- * write access to the puente-project-sprint-36b4a Firestore database.
+ * write access to the puente-hackathon-36b4a Firestore database.
  */
 import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
@@ -23,7 +23,7 @@ const useEmulator = Boolean(
 
 initializeApp({
   ...(useEmulator ? {} : { credential: applicationDefault() }),
-  projectId: process.env.FIREBASE_PROJECT_ID ?? "puente-project-sprint-36b4a",
+  projectId: process.env.FIREBASE_PROJECT_ID ?? "puente-hackathon-36b4a",
 });
 
 const db = getFirestore();
