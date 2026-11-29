@@ -20,7 +20,7 @@ const useEmulator = Boolean(
 
 initializeApp({
   ...(useEmulator ? {} : { credential: applicationDefault() }),
-  projectId: process.env.FIREBASE_PROJECT_ID ?? "puente-hackathon-36b4a",
+  projectId: process.env.FIREBASE_PROJECT_ID ?? "puente-project-sprint-36b4a",
 });
 
 const auth = getAuth();

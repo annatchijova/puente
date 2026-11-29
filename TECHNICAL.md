@@ -373,7 +373,7 @@ fail.
 
 Firestore rules tests (authority boundaries, translation traceability, the
 Level 6.3 audit trail) run against the local Firestore emulator — they
-never touch the real `puente-hackathon-36b4a` project:
+never touch the real `puente-project-sprint-36b4a` project:
 
 ```
 cd web
