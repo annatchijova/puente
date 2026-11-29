@@ -1,5 +1,3 @@
-<!-- title -->
-
 # PUENTE
 
 **[English](README.md) · [Español](README.es.md) · [Technical README](TECHNICAL.md)**

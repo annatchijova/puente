@@ -1,7 +1,14 @@
 /**
  * Canonical serialization + SHA-256 sealing for clinical documents.
- * Per CLAUDE.md §5.2: no float in the sealed path, recursively key-sorted,
- * type-tagged so `1`/"1"/true are distinguishable.
+ * Recursively key-sorted, then JSON-encoded. JSON's own encoding keeps
+ * `1`, `"1"` and `true` distinguishable, which is all the sealed payload
+ * needs: every field it carries (see sealDocument) is a string.
+ *
+ * Deliberately NOT a general-purpose type-tagged encoder — it does not
+ * distinguish `1` from `1.0`, and it carries no format-version stamp. If
+ * a non-string field ever enters the sealed payload, both become real
+ * gaps and this encoder has to be versioned before that happens, since
+ * changing it silently would re-hash every already-sealed document.
  */
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };

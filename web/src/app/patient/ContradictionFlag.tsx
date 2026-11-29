@@ -19,6 +19,7 @@ export default function ContradictionFlag({ patientId, uid, documents }: {
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
   const [flagError, setFlagError] = useState("");
+  const [resolveError, setResolveError] = useState("");
 
   const unresolved = (contradictions ?? []).filter((c) => !c.resolved);
   const resolved = (contradictions ?? []).filter((c) => c.resolved);
@@ -38,10 +39,15 @@ export default function ContradictionFlag({ patientId, uid, documents }: {
       .finally(() => setPending(false));
   }
 
-  function resolve(contradictionId: string) {
-    const resolutionNote = window.prompt("Resolution note:");
-    if (!resolutionNote?.trim()) return;
-    void resolveContradiction(patientId, contradictionId, uid, resolutionNote.trim());
+  function resolve(contradictionId: string, resolutionNote: string) {
+    setResolveError("");
+    return resolveContradiction(patientId, contradictionId, uid, resolutionNote).catch((err) => {
+      // Every other write path in this app surfaces its failure; a resolve
+      // that silently does nothing is the one case a professional could
+      // mistake for success (CLAUDE.md 5.3 - honest degradation).
+      setResolveError(err instanceof Error ? err.message : "Could not resolve this contradiction.");
+      throw err;
+    });
   }
 
   return (
@@ -79,6 +85,7 @@ export default function ContradictionFlag({ patientId, uid, documents }: {
         </form>
       )}
       {flagError && <p role="alert"><StatusBadge level="critical" label={flagError} /></p>}
+      {resolveError && <p role="alert"><StatusBadge level="critical" label={resolveError} /></p>}
 
       <ul className="space-y-2">
         {unresolved.map((c) => (
@@ -88,9 +95,7 @@ export default function ContradictionFlag({ patientId, uid, documents }: {
               <span className="text-sm">{c.documentIds[0]} ↔ {c.documentIds[1]}</span>
             </div>
             <p className="text-sm">{c.note}</p>
-            <button type="button" className="text-accent underline text-sm" onClick={() => resolve(c.id)}>
-              Mark resolved
-            </button>
+            <ResolveForm onResolve={(note) => resolve(c.id, note)} />
           </Card>
         ))}
         {resolved.map((c) => (
@@ -101,5 +106,48 @@ export default function ContradictionFlag({ patientId, uid, documents }: {
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * Inline, in-page resolution note. Replaces a window.prompt(): a native
+ * modal blocks the whole tab, cannot be styled or made accessible, and
+ * gave no way to report a failed write back to the professional.
+ */
+function ResolveForm({ onResolve }: { onResolve: (note: string) => Promise<void> }) {
+  const [note, setNote] = useState("");
+  const [pending, setPending] = useState(false);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!note.trim()) return;
+    setPending(true);
+    onResolve(note.trim())
+      .then(() => setNote(""))
+      .catch(() => {})
+      .finally(() => setPending(false));
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-end gap-2 text-sm">
+      <label className="flex flex-col gap-1">
+        Resolution note
+        <input
+          className="rounded-lg border border-border bg-surface p-2"
+          value={note}
+          required
+          maxLength={300}
+          onChange={(event) => setNote(event.target.value)}
+          disabled={pending}
+        />
+      </label>
+      <button
+        type="submit"
+        className="rounded-lg bg-accent px-3 py-2 text-accent-foreground disabled:opacity-50"
+        disabled={pending || !note.trim()}
+      >
+        Mark resolved
+      </button>
+    </form>
   );
 }

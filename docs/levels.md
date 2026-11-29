@@ -69,8 +69,10 @@ reached — do not thin out all five to fit the time.
 
 ## Level 6 — Clinical observability and documentary explainability
 
-**Priority:** low. **Depends on:** Levels 1–5, complete and verified.
-**Status:** planned, non-blocking for the hackathon submission.
+**Depends on:** Levels 1–5, complete and verified.
+**Status:** built and verified (6.1, 6.2 and 6.3). Originally planned as
+low-priority and non-blocking for the hackathon submission; it was reached
+within the window.
 
 This level does not add automated diagnosis, clinical risk prediction, or
 autonomous medical decisions. It makes the state and provenance that
@@ -82,7 +84,8 @@ levels before it.
 
 A per-patient view that reunites, from existing data and states only:
 
-- Orders: requested, scheduled, performed, pending.
+- Orders in every state of the Level 3 machine: requested, scheduled,
+  performed, result received, result reviewed.
 - Associated results and studies.
 - Original clinical reports.
 - AI-generated explanations.

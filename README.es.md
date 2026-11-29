@@ -1,5 +1,3 @@
-<!-- title -->
-
 # PUENTE
 
 **[English](README.md) · [Español](README.es.md) · [Technical README](TECHNICAL.md)**
@@ -29,7 +27,7 @@ justifica una afirmación, PUENTE lo señala en vez de inventarla.
 
 ## Verlo funcionar
 
-**Entrada** (una nota médica real):
+**Entrada** (una nota con la forma de una nota médica real, ficticia):
 
 ```
 Hemoglobina 10,2 g/dL. VCM 72 fL. Se solicita perfil férrico para ampliar estudio.

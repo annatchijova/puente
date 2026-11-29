@@ -131,9 +131,12 @@ The three professional accounts treat both demo patients. After signing in,
 the home page links to both:
 
 - **`patient-demo-001`** — two results in documentary tension (hemoglobin
-  low, but the follow-up iron panel is normal): exercises Level 6.1
-  contradiction flagging (unresolved), an on-device-generated translation,
-  and an open second-opinion request.
+  low, but the follow-up iron panel is normal), an on-device-generated
+  translation, and an open second-opinion request. The seed deliberately
+  plants the tension but does **not** pre-flag it: Level 6.1 contradiction
+  flagging is exercised live from the "Documentary contradictions" panel,
+  which is the point — a professional judges the tension, nothing
+  detects it automatically.
 - **`patient-demo-002`** — an order (chest X-ray) and its report: exercises
   a different document kind pairing, a translation seeded with `cloud`
   modality (the other half of the on-device/cloud hybrid pair), an order
