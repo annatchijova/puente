@@ -4,7 +4,8 @@
  * resolves to a professional (or patient) with real access.
  *
  * Usage: GOOGLE_APPLICATION_CREDENTIALS=<key> npx tsx scripts/seed-auth-users.ts
- * Demo passwords only — not meant to survive past the hackathon demo.
+ * Demo passwords only, published in the repository — these accounts are
+ * fictional and must never hold real data.
  */
 import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";

@@ -8,7 +8,7 @@ usable state of the final product, not a technical phase. Authority
 boundaries (who can see/write what) exist from Level 1, not as a later
 hardening pass.
 
-If the 10-day window runs out before Level 5, stop at the highest level
+If the delivery window runs out before Level 5, stop at the highest level
 reached — do not thin out all five to fit the time.
 
 ## Level 1 — Shared record with provenance
@@ -71,8 +71,7 @@ reached — do not thin out all five to fit the time.
 
 **Depends on:** Levels 1–5, complete and verified.
 **Status:** built and verified (6.1, 6.2 and 6.3). Originally planned as
-low-priority and non-blocking for the hackathon submission; it was reached
-within the window.
+low-priority and non-blocking; it was reached within the delivery window.
 
 This level does not add automated diagnosis, clinical risk prediction, or
 autonomous medical decisions. It makes the state and provenance that
@@ -164,7 +163,7 @@ exposing any real personal or clinical data.
 ### Build order
 
 Start Level 6 only after Levels 1–5 are complete and verified. It must not
-delay the hackathon submission or become a dependency of PUENTE's core
+delay delivery or become a dependency of PUENTE's core
 behavior — its purpose is supervision and verifiability, not expanding
 clinical scope.
 

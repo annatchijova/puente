@@ -71,10 +71,10 @@ it does not produce the artifact.
 
 Full derivation (forces, rejected candidates, reopen condition) in
 [`docs/language-decision.md`](docs/language-decision.md). Summary:
-TypeScript end-to-end, because the hackathon's hybrid-inference requirement
-is only exposed via the Firebase AI Logic Web SDK (Chrome Built-in AI),
-which fixes the frontend as JS/TS — and no identified force justified a
-second language on the backend under a 10-day window.
+TypeScript end-to-end, because hybrid on-device/cloud inference is only
+exposed via the Firebase AI Logic Web SDK (Chrome Built-in AI), which
+fixes the frontend as JS/TS — and no identified force justified a second
+language on the backend inside the delivery window.
 
 ## Build levels
 

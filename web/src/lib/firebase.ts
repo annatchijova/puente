@@ -37,12 +37,11 @@ if (useEmulator) {
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
 }
 
-// Firebase AI Logic requires App Check (the Firebase Hybrid AI Hackathon
-// rules say so explicitly, and explicitly accept a debug token in
-// submissions instead of a production attestation provider like
-// reCAPTCHA). A debug token registered for this app in the Firebase
-// console is embedded here — fine for a public fictional-data demo, not
-// a secret. Client-only: initializeAppCheck touches `self`/`window` and
+// Firebase AI Logic requires App Check on firebaseml.googleapis.com. A
+// debug token registered for this app in the Firebase console is used
+// here instead of a production attestation provider like reCAPTCHA —
+// adequate for a public fictional-data demo, not for real use, and not
+// a secret. See TECHNICAL.md's gap list. Client-only: initializeAppCheck touches `self`/`window` and
 // must not run during Next.js's server-side build/render.
 if (!useEmulator && typeof window !== "undefined" && process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN) {
   (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string }).FIREBASE_APPCHECK_DEBUG_TOKEN =

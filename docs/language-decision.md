@@ -4,7 +4,7 @@ Problem shape: web application (document store + role-based collaboration +
 on-device/cloud LLM inference). Not relational-heavy, not numerically
 intensive, not systems-level.
 
-Language imposed?: partially — the hackathon's hybrid inference requirement
+Language imposed?: partially — the hybrid inference requirement
 (on-device Gemini Nano + cloud Gemini Developer API fallback) is only exposed today
 through the **Firebase AI Logic Web SDK**, which runs on Chrome's Built-in AI.
 There is no equivalent client SDK for Python, Go, or JVM languages. This fixes
@@ -18,9 +18,9 @@ Decisive forces:
   float in the sealed path — but the actual computation here is near-zero
   arithmetic (lab values are stored as exact strings, not aggregated), so
   this force is weak, not a hard constraint on the backend language.
-- 10-day hackathon window → every additional language boundary (FFI, second
-  toolchain, second deploy target) costs time with no corresponding benefit
-  if nothing requires it.
+- A short, fixed delivery window → every additional language boundary
+  (FFI, second toolchain, second deploy target) costs time with no
+  corresponding benefit if nothing requires it.
 - Firestore is already the interface between any backend logic and the
   frontend (documents in, sealed documents out) — a backend in a different
   language from the frontend buys nothing structural, since the boundary
@@ -59,7 +59,7 @@ a runtime backend.
 Why TypeScript end-to-end: the client-side force is non-negotiable (hybrid
 inference = Chrome Built-in AI = JS/TS), and no force identified for a
 backend was strong enough to justify opening a second language boundary
-under a 10-day window. Firestore already serves as the shared interface; a
+inside the delivery window. Firestore already serves as the shared interface; a
 second language would add a toolchain and a deploy target without removing
 any actual coupling.
 
