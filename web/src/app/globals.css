@@ -19,7 +19,10 @@
   --radius-lg: 1rem;
   --shadow-sm: 0 1px 2px rgba(30, 41, 59, 0.08);
   --shadow-md: 0 4px 16px rgba(30, 64, 110, 0.08);
-  --blob: #bcdcf5;
+  --mesh-1: #c9e2f7;
+  --mesh-2: #dbe9f8;
+  --mesh-3: #cfe7ef;
+  --grid: rgba(30, 64, 110, 0.05);
 }
 
 @theme inline {
@@ -61,7 +64,10 @@
     --stable-surface: #15291f;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
-    --blob: #1d3a56;
+    --mesh-1: #16304a;
+    --mesh-2: #152538;
+    --mesh-3: #12303a;
+    --grid: rgba(148, 189, 232, 0.06);
   }
 }
 
@@ -84,30 +90,40 @@ body {
 }
 
 /*
- * Soft decorative blobs behind page content, inspired by Alwarid's
- * landing page. Purely cosmetic: fixed, behind everything (z-index -1),
- * blurred so they read as ambience rather than shapes competing with
- * data. Dialed down opacity so they stay out of the way of dense
- * clinical content on every page, not just a hero/landing screen.
+ * Ambient background, in two fixed layers behind all content.
+ *
+ * ::before is a three-point mesh gradient (the evolution of the two
+ * blurred blobs this replaced) - it gives the page depth without any
+ * hard edge that could compete with clinical data for attention.
+ * ::after is a faint square grid, the visual grammar of a clinical
+ * chart, held at 3% so it reads as paper texture rather than a table.
+ *
+ * Both are purely cosmetic: fixed, z-index -1, pointer-events none, and
+ * aria-hidden by virtue of being pseudo-elements. Every foreground
+ * contrast ratio is set by the tokens above, not by these layers.
  */
 body::before,
 body::after {
   content: "";
   position: fixed;
+  inset: 0;
   z-index: -1;
-  width: 32rem;
-  height: 32rem;
-  border-radius: 999px;
-  background: var(--blob);
-  opacity: 0.35;
-  filter: blur(60px);
   pointer-events: none;
 }
+
 body::before {
-  top: -10rem;
-  left: -10rem;
+  background:
+    radial-gradient(60rem 40rem at 12% -10%, var(--mesh-1), transparent 60%),
+    radial-gradient(50rem 40rem at 105% 15%, var(--mesh-2), transparent 55%),
+    radial-gradient(55rem 45rem at 50% 115%, var(--mesh-3), transparent 60%);
 }
+
 body::after {
-  bottom: -12rem;
-  right: -10rem;
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  /* Fade the grid out toward the edges so it never collides with the
+     mesh gradient's brightest corners. */
+  mask-image: radial-gradient(70% 70% at 50% 40%, #000 30%, transparent 100%);
 }

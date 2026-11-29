@@ -6,6 +6,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/ui/StatusBadge";
+import TopBar from "@/components/ui/TopBar";
 
 const DEMO_PASSWORD = "puente-demo-2026";
 const DEMO_ACCOUNTS = [
@@ -40,7 +41,9 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex-1 flex items-center justify-center p-8">
+    <>
+      <TopBar />
+      <main className="flex-1 flex items-center justify-center p-8">
       <Card as="section" className="w-full max-w-sm">
         <form onSubmit={handleSubmit} className="space-y-4">
           <h1 className="text-xl font-semibold text-accent">PUENTE — Sign in</h1>
@@ -92,6 +95,7 @@ export default function LoginPage() {
           </ul>
         </div>
       </Card>
-    </main>
+      </main>
+    </>
   );
 }
