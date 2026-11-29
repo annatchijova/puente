@@ -83,36 +83,158 @@ state of the product, not a technical phase — there is no "security level"
 separate from the rest, since authority and provenance are present from
 Level 1.
 
-## Known limitations / non-goals (current state)
+## What PUENTE can read today
 
-- No inter-institutional identity or interoperability — explicitly out of
-  scope for this build; see the "Scope" note in the primary README.
-- The on-device/cloud routing decision for hybrid inference is made by the
-  Firebase AI Logic SDK itself; PUENTE does not currently second-guess or
-  override that routing.
-- Firebase App Check is enforced on `firebaseml.googleapis.com`, satisfied
-  with a **debug token** (`NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` in
+Stated narrowly on purpose. Everything below was verified against the
+current code, not against the roadmap.
+
+**Input format.** One thing only: **plain text, typed or pasted** into the
+"Add a document" textarea, up to 2000 characters, tagged as `order`,
+`result` or `report`. There is no file input anywhere in the application
+— no PDF, no photo, no scan, no DICOM, no HL7/FHIR, no CSV — and no OCR.
+If a study exists as a PDF or a photograph, a human has to retype or
+paste the relevant text.
+
+**What happens to that text.** It is sealed (SHA-256 over canonical JSON
+of kind + author + timestamp + content), stored, and shown to every
+treating professional and to the patient. That path works for any text
+you give it.
+
+**What the translator can run on.** Exactly one document: `doc-cbc-001`
+on `patient-demo-001`. `TraceableDraft` is gated to that patient and that
+document id, and additionally re-reads the sealed original and refuses
+unless its content and hash match the known demo text. **A document you
+add yourself is sealed and stored but cannot be translated** — no button
+appears for it. Generalizing the translator to arbitrary documents is
+real work that has not been done.
+
+**What the translation actually guarantees.** Each generated sentence
+must quote a span that occurs **verbatim and exactly once** in the source
+(`lib/traceableDraft.ts` checks `indexOf === lastIndexOf`). A sentence
+whose quote is absent, altered, or ambiguous because it appears twice is
+marked **unjustified** rather than shown as fact. At most 8 sentences per
+draft. This is documentary traceability — the span proves where a claim
+came from, never that the claim is clinically correct.
+
+**Language.** The prompts and the demo content are English. Nothing has
+been tested against Spanish-language clinical documents, and the task
+prompt literally asks for plain English output.
+
+**Reference ranges.** There are none. PUENTE holds no table of normal
+values and performs no comparison against one. When a generated sentence
+says a value is below the reference range, that wording came from the
+language model's own knowledge, not from a lookup PUENTE can verify —
+which is exactly why the span requirement exists and why the sentence is
+only ever presented next to its source.
+
+## Before putting real clinical data in this
+
+Do not add real patient data — your own included — to the deployed demo
+at `puente-pi-mauve.vercel.app`. Three concrete reasons, none of them
+hypothetical:
+
+1. **The demo credentials are public.** All five accounts and the shared
+   password are printed in this file and rendered on the sign-in page
+   itself. The three professional accounts treat both demo patients, so
+   anything added to `patient-demo-001` or `patient-demo-002` is readable
+   by anyone who reads this repository. Entering a real study there
+   publishes it.
+2. **Documents are append-only.** `firestore.rules` denies `update` and
+   `delete` on documents by design. There is no delete, no redaction and
+   no amendment path in the application. A mistake is permanent.
+3. **The cloud inference path leaves the device.** When Chrome's built-in
+   Gemini Nano is unavailable, Firebase AI Logic sends the document text
+   to the Gemini Developer API. The on-device path keeps it local; which
+   path runs is the SDK's decision, not PUENTE's.
+
+If you want to try real text against the translation logic, run it
+locally against the Firestore emulator (`npm run test:rules` shows the
+emulator wiring) with a project of your own, and be aware of point 3
+regardless of where Firestore lives.
+
+## Known gaps — what has not been built
+
+Grouped by what a reader is most likely to assume is already there.
+
+**Ingestion**
+- No file upload of any kind; no OCR; no PDF, image, DICOM, HL7 or FHIR
+  parsing. Text is retyped by a human.
+- No structured extraction: an analyte, its value, its unit and its
+  reference range are not parsed out of the text into fields. The
+  document is an opaque string with a hash.
+- No 2000-character-plus documents; longer studies must be split, and
+  nothing links the parts.
+
+**Translation**
+- Only the one hardcoded demo document can be translated (see above).
+- No Spanish output path.
+- No reference-range comparison, no unit normalization, no flagging of
+  values as abnormal by PUENTE itself.
+- Span attribution has not been adversarially tested — against documents
+  with repeated phrases, adversarial text, or a model that paraphrases
+  its quote instead of copying it. The failure mode is known (the
+  sentence is marked unjustified), the failure *rate* is not measured.
+- No evaluation set, no accuracy number, no clinician review of outputs.
+  There is no basis in this repository for any claim about translation
+  quality.
+
+**Clinical reasoning**
+- No automated contradiction detection: a professional flags two
+  documents by hand. This is deliberate (Level 6 bans predictive models
+  in the decision path), not an omission, but it means nothing watches
+  the record for you.
+- No longitudinal reasoning: nothing compares a result to the same
+  patient's earlier results, or notices a trend.
+- No triage, risk score, diagnosis, or recommendation of any kind, and
+  none is planned.
+
+**Record management**
+- No correction or amendment mechanism. Real clinical records need one
+  (an erratum that preserves the original); PUENTE has append-only
+  storage and nothing else.
+- Treating-professional membership is seed/admin-only: `firestore.rules`
+  denies all client writes to it. There is no way in the application to
+  add a professional to a patient, and — more importantly — **no way to
+  revoke one**. The authority model checks membership at read time, which
+  is the right design, but nothing can change the membership.
+- No patient-initiated actions at all, by design.
+- No export, retention policy, or deletion path. Nothing here is shaped
+  by GDPR, HIPAA, or Argentina's Ley 25.326.
+
+**Operations and security**
+- App Check is enforced on `firebaseml.googleapis.com` but satisfied by a
+  **debug token** (`NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` in
   `lib/firebase.ts`, registered under Firebase Console → App Check → this
-  app → debug tokens) rather than a production attestation provider like
-  reCAPTCHA — the Firebase Hybrid AI Hackathon rules explicitly accept
-  debug tokens in submissions. This was found broken (every cloud-path
-  request failed with `401 UNAUTHENTICATED: Firebase App Check token is
-  invalid`, invisible during normal development because on-device
-  inference never calls that endpoint at all) and fixed on 2026-11-28.
-  Proper fix for a non-demo deployment: register a reCAPTCHA v3/Enterprise
-  provider instead of relying on a debug token.
-- Span-level source attribution for generated translations depends on the
-  model's output including a locatable quote or offset; this has not yet
-  been adversarially tested against adversarial or malformed source
-  documents (planned for the Level 2 review pass).
-- No real patient data exists or is used anywhere in this repository. All
-  identifiers, values, and documents are fictional, generated for the
-  hackathon demo.
-- Firestore rules have automated test coverage for permissions,
-  translation traceability, and the audit trail (`npm run test:rules`,
-  see "Running tests" below), but secrets management and rate limiting
-  have not had a dedicated review; this is tracked per level, not
-  deferred to a single "hardening" pass at the end.
+  app → debug tokens), not a real attestation provider. It was found
+  broken on 2026-11-28 — every cloud-path request failed with
+  `401 UNAUTHENTICATED: Firebase App Check token is invalid`, invisible
+  during normal development because on-device inference never calls that
+  endpoint at all — and fixed. A non-demo deployment needs a reCAPTCHA
+  v3/Enterprise provider instead.
+- The on-device/cloud routing decision is the Firebase AI Logic SDK's;
+  PUENTE does not second-guess or override it.
+- No rate limiting, quota, or abuse protection on any write path or on
+  inference.
+- No dedicated secrets review has been done.
+- No server-side code at all: every write goes straight from the browser
+  to Firestore, so `firestore.rules` is the *entire* enforcement surface.
+  It has 24 tests; it has not had an independent security review.
+- The audit log's `seq` and hashes are computed client-side. Rules check
+  who may append and that `seq` advances, but cannot verify a hash (no
+  hash primitive in the rules language). Tamper-*evidence* comes from
+  `verifyChain` recomputing the chain on read — a reader who never runs
+  it learns nothing, and a writer who controls the client can write a
+  self-consistent chain from scratch.
+
+**Scale and scope**
+- Single hospital, single Firestore project, no inter-institutional
+  identity or interoperability.
+- Every list in the UI is unpaginated and every listener is unbounded; no
+  patient with a realistic document count has ever been loaded.
+- Never run against a real clinical workflow, a real institution, or a
+  real patient.
+- No real patient data exists or is used anywhere in this repository.
+  Every identifier, value and document is fictional.
 
 ## Demo accounts
 
@@ -145,7 +267,9 @@ the home page links to both:
 
 ## Deployment
 
-The live demo is deployed on **Vercel** (`vercel --prod` from `web/`, or
+The live demo is deployed on **Vercel** (`vercel --prod` from the repo
+root — the Vercel project's Root Directory is set to `web`, so running it
+from inside `web/` fails with `Root Directory "web" does not exist` — or
 automatically on push to `main` via the connected GitHub integration),
 reading `NEXT_PUBLIC_FIREBASE_*` as public Config-type environment
 variables — these are Firebase's public web-app identifiers, not secrets;

@@ -51,6 +51,33 @@ síntomas con palabras cotidianas obtiene una nota estructurada para que el
 profesional la revise. Nunca se convierte automáticamente en diagnóstico ni
 en hallazgo confirmado.
 
+## Qué puede leer hoy
+
+Acotado a propósito, y conviene saberlo antes de probarlo:
+
+- **Solo texto plano** — tipeado o pegado, hasta 2000 caracteres,
+  etiquetado como orden, resultado o informe. No hay carga de archivos en
+  ninguna parte de la app: ni PDF, ni foto, ni escaneo, ni DICOM, ni OCR.
+  Un estudio que existe como archivo hay que transcribirlo.
+- **El traductor hoy corre sobre un único documento sembrado para la
+  demo.** Cualquier documento que agregues se sella, se guarda y lo ve el
+  equipo tratante, pero la traducción a lenguaje llano está cableada al
+  resultado de la demo; generalizarla es trabajo pendiente, no un
+  interruptor.
+- **Sin rangos de referencia, sin diagnóstico, sin score de riesgo.**
+  PUENTE nunca afirma por cuenta propia que un valor es anormal, y nunca
+  recomienda nada.
+
+La lista completa de capacidades y faltantes está en
+[`TECHNICAL.md`](TECHNICAL.md#what-puente-can-read-today) (en inglés).
+
+> **No pongas datos reales de pacientes en la demo en vivo.** Las
+> contraseñas de las cuentas demo están publicadas en este repositorio y
+> se muestran en la pantalla de login, los documentos son append-only sin
+> borrado, y el camino de inferencia en la nube manda el texto a la
+> Gemini Developer API. Ver
+> [Before putting real clinical data in this](TECHNICAL.md#before-putting-real-clinical-data-in-this).
+
 ## Por qué no alcanza con resumir el PDF
 
 | Resumidor de PDF / chatbot típico | PUENTE |
@@ -124,7 +151,7 @@ Esto solo se probó con pacientes, profesionales y documentos ficticios —
 nunca con datos clínicos reales, ni con el flujo real de un hospital. Los
 niveles 1 a 6 funcionan y tienen tests, pero "funciona en esta demo" y
 "listo para una clínica real" son afirmaciones distintas; ver
-[`TECHNICAL.md`](TECHNICAL.md#known-limitations--non-goals-current-state)
+[`TECHNICAL.md`](TECHNICAL.md#known-gaps--what-has-not-been-built)
 para lo que todavía falta (una revisión dedicada de seguridad/secretos,
 testing adversarial más amplio de la atribución por span de la traducción,
 uso real multi-institucional). Queda trabajo real por delante antes de que

@@ -50,6 +50,31 @@ The reverse direction works too: a patient describing symptoms in plain
 language gets structured into a draft note for the professional to review.
 It is never auto-promoted into a diagnosis or a confirmed finding.
 
+## What it can read today
+
+Narrowly, and worth knowing before you try it:
+
+- **Plain text only** — typed or pasted, up to 2000 characters, tagged as
+  an order, a result or a report. There is no file upload anywhere in the
+  app: no PDF, no photo, no scan, no DICOM, no OCR. A study that exists
+  as a file has to be retyped.
+- **The translator currently runs on one seeded demo document.** Any
+  document you add is sealed and stored and visible to the care team, but
+  the plain-language translation is wired to the demo result only;
+  generalizing it is unfinished work, not a toggle.
+- **No reference ranges, no diagnosis, no risk score.** PUENTE never says
+  a value is abnormal on its own authority, and never recommends
+  anything.
+
+The full capability and gap list is in
+[`TECHNICAL.md`](TECHNICAL.md#what-puente-can-read-today).
+
+> **Do not put real patient data into the live demo.** The demo account
+> passwords are published in this repository and shown on the sign-in
+> page, documents are append-only with no delete, and the cloud inference
+> path sends text to the Gemini Developer API. See
+> [Before putting real clinical data in this](TECHNICAL.md#before-putting-real-clinical-data-in-this).
+
 ## Why not just summarize the PDF
 
 | Typical PDF / chatbot summarizer | PUENTE |
@@ -121,7 +146,7 @@ This has only ever been exercised against fictional patients, professionals,
 and documents — never real clinical data, and never a real hospital's
 workflow. Levels 1 through 6 work and are tested, but "works in this demo"
 and "ready for an actual clinic" are different claims; see
-[`TECHNICAL.md`](TECHNICAL.md#known-limitations--non-goals-current-state)
+[`TECHNICAL.md`](TECHNICAL.md#known-gaps--what-has-not-been-built)
 for what hasn't been done yet (a dedicated security/secrets review, broader
 adversarial testing of the translation's source-span attribution, real
 multi-institution use). There is real work ahead before this could handle
