@@ -7,11 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:rules": "firebase emulators:exec --project puente-hackathon-36b4a --only firestore \"vitest run\""
+    "test:rules": "firebase emulators:exec --project puente-hackathon-36b4a --only firestore \"vitest run\"",
+    "emulators": "firebase emulators:start --project puente-hackathon-36b4a --only firestore,auth",
+    "seed:emulator": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8089 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_PROJECT_ID=puente-hackathon-36b4a tsx scripts/seed.ts && FIRESTORE_EMULATOR_HOST=127.0.0.1:8089 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_PROJECT_ID=puente-hackathon-36b4a tsx scripts/seed-auth-users.ts",
+    "dev:local": "NEXT_PUBLIC_FIREBASE_USE_EMULATOR=true next dev"
   },
   "dependencies": {
     "firebase": "^13.4.0",
     "next": "16.4.6",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

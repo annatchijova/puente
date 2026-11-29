@@ -10,9 +10,10 @@ import { saveTranslation } from "@/lib/translations";
 import type { ClinicalDocument, TranslationSentence } from "@/lib/types";
 import StatusBadge from "@/components/ui/StatusBadge";
 
+/** The seeded document that also demonstrates the reverse (symptoms) direction. */
 export const demoPatientId = "patient-demo-001";
 export const demoDocumentId = "doc-cbc-001";
-const demoDocument = "Hemoglobin 10.2 g/dL. MCV 72 fL. Requesting iron panel to extend the workup.";
+
 const draftSchema = Schema.array({
   items: Schema.object({
     properties: {
@@ -33,7 +34,21 @@ type Draft = {
   statements: ReturnType<typeof parseDraft>;
 };
 
-export default function TraceableDraft({ document, uid }: {
+/**
+ * Generates a patient-facing explanation of one sealed document, with
+ * every sentence tied to a span of that document.
+ *
+ * Works on any document in the record. Before generating, it re-reads
+ * the document from the server and re-seals it, refusing if the
+ * recomputed hash does not match the stored one — so a draft is always
+ * derived from an intact sealed original, never from whatever the client
+ * happens to be holding. That check is the security property; it is not
+ * specific to any particular document, and the earlier version's extra
+ * comparison against one hardcoded demo string was a scaffold, not a
+ * guarantee.
+ */
+export default function TraceableDraft({ patientId, document, uid }: {
+  patientId: string;
   document: ClinicalDocument;
   uid: string;
 }) {
@@ -42,6 +57,8 @@ export default function TraceableDraft({ document, uid }: {
   const [error, setError] = useState("");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState("");
+
+  const offersSymptomsExample = patientId === demoPatientId && document.id === demoDocumentId;
 
   async function generate(kind: DraftKind) {
     setDraft(null);
@@ -61,25 +78,26 @@ export default function TraceableDraft({ document, uid }: {
       });
 
       const [membership, snapshot] = await Promise.all([
-        getDocFromServer(doc(db, "patients", demoPatientId, "treatingProfessionals", uid)),
-        getDocFromServer(doc(db, "patients", demoPatientId, "documents", demoDocumentId)),
+        getDocFromServer(doc(db, "patients", patientId, "treatingProfessionals", uid)),
+        getDocFromServer(doc(db, "patients", patientId, "documents", document.id)),
       ]);
       const current = snapshot.data() as ClinicalDocument | undefined;
-      if (!membership.exists() || !current || current.id !== demoDocumentId ||
-          current.content !== demoDocument || current.sha256 !== document.sha256 ||
-          await sealDocument({
-            kind: current.kind,
-            authorId: current.authorId,
-            createdAt: current.createdAt,
-            content: current.content,
-          }) !== current.sha256 || auth.currentUser?.uid !== uid) {
-        setError("This demo requires an authorized professional and the original sealed example.");
+      const resealed = current && await sealDocument({
+        kind: current.kind,
+        authorId: current.authorId,
+        createdAt: current.createdAt,
+        content: current.content,
+      });
+      if (!membership.exists() || !current || current.id !== document.id ||
+          current.sha256 !== document.sha256 || resealed !== current.sha256 ||
+          auth.currentUser?.uid !== uid) {
+        setError("Could not verify the sealed original. A draft is only generated from an intact sealed document by a treating professional.");
         return;
       }
 
-      const source = kind === "explanation" ? demoDocument : demoSymptoms;
+      const source = kind === "explanation" ? current.content : demoSymptoms;
       const task = kind === "explanation"
-        ? "Explain this fictional clinical document in plain English for a patient."
+        ? "Explain this clinical document in plain English for a patient."
         : "Organize this fictional patient's words into a brief patient-reported symptom draft for a professional.";
       const { response } = await model.generateContent([
         task,
@@ -123,7 +141,7 @@ export default function TraceableDraft({ document, uid }: {
     setSaveState("saving");
     setSaveError("");
     try {
-      await saveTranslation(demoPatientId, document.id, uid, sentences, draft.rawModality);
+      await saveTranslation(patientId, document.id, uid, sentences, draft.rawModality);
       setSaveState("saved");
     } catch (err) {
       setSaveState("error");
@@ -135,17 +153,23 @@ export default function TraceableDraft({ document, uid }: {
     }
   }
 
+  const unjustifiedCount = draft?.statements.filter((statement) => !statement).length ?? 0;
+
   return (
     <div className="mt-3 space-y-2 text-sm" aria-busy={pending}>
-      <p>Fictional examples. Generation may use cloud inference.</p>
       <div className="flex flex-wrap gap-3">
         <button type="button" className="text-accent underline" disabled={pending} onClick={() => void generate("explanation")}>
           Draft a plain-language explanation
         </button>
-        <button type="button" className="text-accent underline" disabled={pending} onClick={() => void generate("symptoms")}>
-          Draft a note from example symptoms
-        </button>
+        {offersSymptomsExample && (
+          <button type="button" className="text-accent underline" disabled={pending} onClick={() => void generate("symptoms")}>
+            Draft a note from example symptoms
+          </button>
+        )}
       </div>
+      <p className="text-foreground/60">
+        Generation may run in the cloud; each draft reports which path produced it.
+      </p>
       {pending && <p role="status">Generating draft…</p>}
       {error && <p role="alert"><StatusBadge level="critical" label={error} /></p>}
       {draft && (
@@ -155,6 +179,12 @@ export default function TraceableDraft({ document, uid }: {
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge level="info" label={`Awaiting professional review · ${draft.modality}`} />
+            {unjustifiedCount > 0 && (
+              <StatusBadge
+                level="warning"
+                label={`${unjustifiedCount} of ${draft.statements.length} sentences unjustified`}
+              />
+            )}
           </div>
           {draft.kind === "symptoms" && <p>Example patient report: {demoSymptoms}</p>}
           <ul className="space-y-2">

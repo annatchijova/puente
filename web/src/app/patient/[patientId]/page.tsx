@@ -18,7 +18,7 @@ import DocumentProvenance from "../DocumentProvenance";
 import DocumentUpload from "../DocumentUpload";
 import OrderTracking from "../OrderTracking";
 import PeerReview from "../PeerReview";
-import TraceableDraft, { demoPatientId, demoDocumentId } from "../TraceableDraft";
+import TraceableDraft from "../TraceableDraft";
 import TranslationView from "../TranslationView";
 import { useReviewRequests } from "@/lib/reviews";
 
@@ -130,8 +130,13 @@ function PatientRecord() {
                     )}
                   </>
                 )}
-                {patientId === demoPatientId && doc.id === demoDocumentId && canManage && (
-                  <TraceableDraft key={`${user.uid}:${doc.sha256}`} uid={user.uid} document={doc} />
+                {canManage && !translations?.some((t) => t.documentId === doc.id) && (
+                  <TraceableDraft
+                    key={`${user.uid}:${doc.sha256}`}
+                    patientId={patientId}
+                    uid={user.uid}
+                    document={doc}
+                  />
                 )}
                 {doc.kind === "result" && canManage && (
                   <PeerReview

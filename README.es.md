@@ -55,27 +55,32 @@ en hallazgo confirmado.
 
 Acotado a propósito, y conviene saberlo antes de probarlo:
 
-- **Solo texto plano** — tipeado o pegado, hasta 2000 caracteres,
-  etiquetado como orden, resultado o informe. No hay carga de archivos en
-  ninguna parte de la app: ni PDF, ni foto, ni escaneo, ni DICOM, ni OCR.
-  Un estudio que existe como archivo hay que transcribirlo.
-- **El traductor hoy corre sobre un único documento sembrado para la
-  demo.** Cualquier documento que agregues se sella, se guarda y lo ve el
-  equipo tratante, pero la traducción a lenguaje llano está cableada al
-  resultado de la demo; generalizarla es trabajo pendiente, no un
-  interruptor.
+- **Texto, o un PDF que ya tenga capa de texto** — hasta 20 000
+  caracteres, etiquetado como orden, resultado o informe. La extracción
+  corre en tu navegador; el archivo nunca se sube. **No es OCR**: un
+  estudio escaneado o fotografiado se rechaza, y lo dice. La extracción
+  completa el campo para que la profesional lo revise — nunca sella algo
+  sin revisar.
+- **El traductor corre sobre cualquier documento del expediente**,
+  releyendo y resellando el original primero, y negándose si el hash no
+  coincide.
 - **Sin rangos de referencia, sin diagnóstico, sin score de riesgo.**
   PUENTE nunca afirma por cuenta propia que un valor es anormal, y nunca
   recomienda nada.
+- **Ni DICOM, ni HL7, ni FHIR, ni CSV**, y ninguna extracción
+  estructurada de analitos a campos.
 
 La lista completa de capacidades y faltantes está en
 [`TECHNICAL.md`](TECHNICAL.md#what-puente-can-read-today) (en inglés).
 
-> **No pongas datos reales de pacientes en la demo en vivo.** Las
-> contraseñas de las cuentas demo están publicadas en este repositorio y
-> se muestran en la pantalla de login, los documentos son append-only sin
-> borrado, y el camino de inferencia en la nube manda el texto a la
-> Gemini Developer API. Ver
+> **No pongas datos reales de pacientes en la demo en vivo** — y tené en
+> cuenta que `npm run dev` en tu propia máquina igual escribe en ese
+> mismo proyecto compartido en la nube. Las contraseñas de las cuentas
+> demo están publicadas en este repositorio y se muestran en la pantalla
+> de login, los documentos son append-only sin borrado, y el camino de
+> inferencia en la nube manda el texto a la Gemini Developer API.
+> `npm run dev:local` contra el emulador mantiene los datos guardados en
+> tu máquina. Ver
 > [Before putting real clinical data in this](TECHNICAL.md#before-putting-real-clinical-data-in-this).
 
 ## Por qué no alcanza con resumir el PDF

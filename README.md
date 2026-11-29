@@ -54,25 +54,30 @@ It is never auto-promoted into a diagnosis or a confirmed finding.
 
 Narrowly, and worth knowing before you try it:
 
-- **Plain text only** — typed or pasted, up to 2000 characters, tagged as
-  an order, a result or a report. There is no file upload anywhere in the
-  app: no PDF, no photo, no scan, no DICOM, no OCR. A study that exists
-  as a file has to be retyped.
-- **The translator currently runs on one seeded demo document.** Any
-  document you add is sealed and stored and visible to the care team, but
-  the plain-language translation is wired to the demo result only;
-  generalizing it is unfinished work, not a toggle.
+- **Text, or a PDF that already has a text layer** — up to 20 000
+  characters, tagged as an order, a result or a report. Extraction runs
+  in your browser; the file is never uploaded. It is **not OCR**: a
+  scanned or photographed study is rejected, and says so. Extraction
+  fills the field for the professional to check — it never seals
+  anything unreviewed.
+- **The translator runs on any document in the record**, re-reading and
+  re-sealing the original first and refusing if the hash does not match.
 - **No reference ranges, no diagnosis, no risk score.** PUENTE never says
   a value is abnormal on its own authority, and never recommends
   anything.
+- **No DICOM, HL7, FHIR or CSV**, and no structured extraction of
+  analytes into fields.
 
 The full capability and gap list is in
 [`TECHNICAL.md`](TECHNICAL.md#what-puente-can-read-today).
 
-> **Do not put real patient data into the live demo.** The demo account
-> passwords are published in this repository and shown on the sign-in
-> page, documents are append-only with no delete, and the cloud inference
-> path sends text to the Gemini Developer API. See
+> **Do not put real patient data into the live demo** — and note that
+> `npm run dev` on your own machine still writes to that same shared
+> cloud project. The demo account passwords are published in this
+> repository and shown on the sign-in page, documents are append-only
+> with no delete, and the cloud inference path sends text to the Gemini
+> Developer API. `npm run dev:local` against the emulator keeps stored
+> data on your machine. See
 > [Before putting real clinical data in this](TECHNICAL.md#before-putting-real-clinical-data-in-this).
 
 ## Why not just summarize the PDF

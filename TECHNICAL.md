@@ -88,25 +88,41 @@ Level 1.
 Stated narrowly on purpose. Everything below was verified against the
 current code, not against the roadmap.
 
-**Input format.** One thing only: **plain text, typed or pasted** into the
-"Add a document" textarea, up to 2000 characters, tagged as `order`,
-`result` or `report`. There is no file input anywhere in the application
-— no PDF, no photo, no scan, no DICOM, no HL7/FHIR, no CSV — and no OCR.
-If a study exists as a PDF or a photograph, a human has to retype or
-paste the relevant text.
+**Input format.** Text, up to 20 000 characters, tagged as `order`,
+`result` or `report`. It can be typed, pasted, or extracted from a PDF.
+
+**PDF.** `lib/pdfText.ts` reads a PDF's **existing text layer** in the
+browser with pdf.js — the file is never uploaded anywhere, and the
+worker is bundled locally so extraction needs no network. It is **not
+OCR**: a scanned or photographed study is a bitmap with no text layer and
+is rejected with that reason stated, rather than silently yielding an
+empty field. The file is sniffed by magic bytes (`%PDF-`), not by its
+extension or reported MIME type, and capped at 10 MB.
+
+Extraction **fills the textarea; it never bypasses it.** PDF text layers
+routinely lose table structure and reading order, and a lab report is
+mostly tables — in testing, a two-column `Hemoglobin 11.4 g/dL
+(ref 12.0-15.5)` row flattens into a single run of text. The
+professional reads and corrects the extraction, and what gets sealed is
+what they approved. Still no DICOM, HL7/FHIR or CSV.
 
 **What happens to that text.** It is sealed (SHA-256 over canonical JSON
 of kind + author + timestamp + content), stored, and shown to every
 treating professional and to the patient. That path works for any text
 you give it.
 
-**What the translator can run on.** Exactly one document: `doc-cbc-001`
-on `patient-demo-001`. `TraceableDraft` is gated to that patient and that
-document id, and additionally re-reads the sealed original and refuses
-unless its content and hash match the known demo text. **A document you
-add yourself is sealed and stored but cannot be translated** — no button
-appears for it. Generalizing the translator to arbitrary documents is
-real work that has not been done.
+**What the translator can run on.** Any document in the record that does
+not already have a saved translation. Before generating, `TraceableDraft`
+re-reads the document from the server and re-seals it, refusing unless
+the recomputed hash matches the stored one and the caller is a treating
+professional — so a draft is always derived from an intact sealed
+original, never from whatever the client is holding. That hash check is
+the security property and it is document-agnostic; an earlier version
+additionally compared the content against one hardcoded demo string,
+which was scaffolding, not a guarantee.
+
+Translations remain create-only: once saved, a document's explanation is
+fixed, and the generate affordance disappears for it.
 
 **What the translation actually guarantees.** Each generated sentence
 must quote a span that occurs **verbatim and exactly once** in the source
@@ -116,9 +132,9 @@ marked **unjustified** rather than shown as fact. At most 8 sentences per
 draft. This is documentary traceability — the span proves where a claim
 came from, never that the claim is clinically correct.
 
-**Language.** The prompts and the demo content are English. Nothing has
-been tested against Spanish-language clinical documents, and the task
-prompt literally asks for plain English output.
+**Language.** The prompts ask for plain English output and the demo
+content is English. Nothing has been tested against Spanish-language
+clinical documents.
 
 **Reference ranges.** There are none. PUENTE holds no table of normal
 values and performs no comparison against one. When a generated sentence
@@ -147,27 +163,49 @@ hypothetical:
    to the Gemini Developer API. The on-device path keeps it local; which
    path runs is the SDK's decision, not PUENTE's.
 
-If you want to try real text against the translation logic, run it
-locally against the Firestore emulator (`npm run test:rules` shows the
-emulator wiring) with a project of your own, and be aware of point 3
-regardless of where Firestore lives.
+**`next dev` alone does not make this local.** Without the flag below,
+a development server still reads and writes the shared cloud project in
+`.env.local`, so everything above applies to localhost too.
+
+To keep stored data on your machine:
+
+```bash
+cd web
+npm run emulators      # Firestore + Auth on 8089 / 9099, UI on 4000
+npm run seed:emulator  # fictional patients, documents and demo accounts
+npm run dev:local      # NEXT_PUBLIC_FIREBASE_USE_EMULATOR=true
+```
+
+`lib/firebase.ts` then points Firestore and Auth at localhost and skips
+App Check (there is no App Check emulator, and the gate does not apply to
+local Firestore). Point 3 still stands regardless: **Firebase AI Logic has
+no emulator.** If the SDK routes a generation to the cloud, the document
+text reaches the Gemini Developer API even in local mode. Each generated
+draft reports which path actually ran, so check the badge.
 
 ## Known gaps — what has not been built
 
 Grouped by what a reader is most likely to assume is already there.
 
 **Ingestion**
-- No file upload of any kind; no OCR; no PDF, image, DICOM, HL7 or FHIR
-  parsing. Text is retyped by a human.
+- No OCR. A scanned or photographed study cannot be read at all; only
+  PDFs carrying a text layer work.
+- PDF extraction is lossy on tables — the dominant layout in lab
+  reports. Output is a draft for a human to correct, and nothing
+  measures how often it needs correcting.
 - No structured extraction: an analyte, its value, its unit and its
   reference range are not parsed out of the text into fields. The
   document is an opaque string with a hash.
-- No 2000-character-plus documents; longer studies must be split, and
+- No DICOM, HL7, FHIR or CSV.
+- Documents cap at 20 000 characters; longer studies must be split, and
   nothing links the parts.
 
 **Translation**
-- Only the one hardcoded demo document can be translated (see above).
 - No Spanish output path.
+- Long documents exceed the on-device model's context and silently fall
+  back to cloud inference. The form warns past 4000 characters and each
+  draft reports which path ran, but PUENTE does not prevent the
+  fallback.
 - No reference-range comparison, no unit normalization, no flagging of
   values as abnormal by PUENTE itself.
 - Span attribution has not been adversarially tested — against documents

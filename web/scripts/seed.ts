@@ -13,9 +13,17 @@ import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { createHash } from "node:crypto";
 
+// With FIRESTORE_EMULATOR_HOST / FIREBASE_AUTH_EMULATOR_HOST set, the
+// Admin SDK talks to localhost and never checks credentials — so don't
+// demand application-default credentials that a local-only run has no
+// reason to have. `npm run seed:emulator` sets both.
+const useEmulator = Boolean(
+  process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST,
+);
+
 initializeApp({
-  credential: applicationDefault(),
-  projectId: "puente-hackathon-36b4a",
+  ...(useEmulator ? {} : { credential: applicationDefault() }),
+  projectId: process.env.FIREBASE_PROJECT_ID ?? "puente-hackathon-36b4a",
 });
 
 const db = getFirestore();
