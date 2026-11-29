@@ -15,6 +15,7 @@ import TopBar from "@/components/ui/TopBar";
 import AuditTrail from "../AuditTrail";
 import ContradictionFlag from "../ContradictionFlag";
 import DocumentProvenance from "../DocumentProvenance";
+import DocumentSeal from "../DocumentSeal";
 import DocumentUpload from "../DocumentUpload";
 import OrderTracking from "../OrderTracking";
 import PeerReview from "../PeerReview";
@@ -109,8 +110,7 @@ function PatientRecord() {
             {documents.map((doc) => (
               <Card as="li" key={doc.id} className="space-y-1">
                 <p className="text-xs text-foreground/60">
-                  {doc.kind} · {new Date(doc.createdAt).toLocaleString()} ·
-                  sealed sha256:{doc.sha256.slice(0, 12)}…
+                  <DocumentSeal document={doc} />
                 </p>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p>{doc.content}</p>
@@ -118,7 +118,7 @@ function PatientRecord() {
                 </div>
                 {translations?.find((t) => t.documentId === doc.id) && (
                   <>
-                    <TranslationView translation={translations.find((t) => t.documentId === doc.id)!} />
+                    <TranslationView translation={translations.find((t) => t.documentId === doc.id)!} source={doc.content} />
                     {canManage && (
                       <DocumentProvenance
                         document={doc}

@@ -44,7 +44,12 @@ export default function AuditTrail({ patientId }: { patientId: string }) {
       {events?.length === 0 && <p>No recorded events yet.</p>}
       {verification && (
         verification.ok
-          ? <StatusBadge level="stable" label="Chain verified" />
+          // "Verified" would overclaim: verifyChain proves each entry
+          // hashes to its stated value and links to the previous one. It
+          // cannot prove the events happened — a client that controls
+          // every write can author a consistent chain from scratch (red
+          // team round 1, RT-3). Say what is actually proven.
+          ? <StatusBadge level="stable" label="Chain internally consistent" />
           : <StatusBadge level="critical" label={`Chain integrity issue at entry ${verification.brokenAtSeq}`} />
       )}
       <ul className="space-y-2">

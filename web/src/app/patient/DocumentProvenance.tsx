@@ -3,6 +3,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import type { TrackedTranslation } from "@/lib/translations";
 import type { TrackedReviewRequest } from "@/lib/reviews";
 import type { TrackedContradiction } from "@/lib/contradictions";
+import { verifySentence } from "@/lib/verifyOnRead";
 import type { ClinicalDocument, TreatingProfessional } from "@/lib/types";
 
 function formatTimestamp(at: { toDate: () => Date } | null) {
@@ -67,8 +68,10 @@ export default function DocumentProvenance({
             {translation.sentences.map((sentence, index) => (
               <li key={index} className="rounded-lg border border-border p-2">
                 <p>{sentence.text}</p>
-                {sentence.unjustified ? (
+                {verifySentence(sentence, document.content) === "abstained" ? (
                   <StatusBadge level="warning" label="Unjustified — no source span supports this claim" />
+                ) : verifySentence(sentence, document.content) === "ungrounded" ? (
+                  <StatusBadge level="critical" label="Unverifiable — the quoted span is absent from this document, or occurs more than once" />
                 ) : (
                   <blockquote className="border-l-2 border-border pl-2 text-foreground/70">
                     &ldquo;{sentence.sourceSpan}&rdquo;

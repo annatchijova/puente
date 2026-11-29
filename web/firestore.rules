@@ -39,9 +39,25 @@ service cloud.firestore {
         allow read: if isTreatingProfessional(patientId) || isPatientSelf(patientId);
         // a document is sealed (hash + authorship) at write time by a
         // treating professional; it is never edited after creation.
+        // hasOnly, not hasAll: sealDocument() hashes exactly
+        // {kind, authorId, createdAt, content}, so any extra field would
+        // sit inside a document the UI calls sealed while being outside
+        // the digest (red team round 1, RT-4). Types are asserted too —
+        // `content` was previously allowed to be a number (RT-5).
         allow create: if isTreatingProfessional(patientId)
           && request.resource.data.authorId == request.auth.uid
-          && request.resource.data.keys().hasAll(['authorId', 'createdAt', 'sha256', 'kind', 'content']);
+          && request.resource.data.keys().hasOnly(
+               ['id', 'authorId', 'createdAt', 'sha256', 'kind', 'content'])
+          && request.resource.data.keys().hasAll(
+               ['id', 'authorId', 'createdAt', 'sha256', 'kind', 'content'])
+          && request.resource.data.id == docId
+          && request.resource.data.kind in ['order', 'result', 'report']
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0
+          && request.resource.data.content.size() <= 20000
+          && request.resource.data.createdAt is string
+          && request.resource.data.sha256 is string
+          && request.resource.data.sha256.size() == 64;
         allow update, delete: if false;
       }
 
@@ -144,21 +160,51 @@ service cloud.firestore {
       // this language — so they enforce who can write and that `seq`
       // moves forward one at a time; actual tamper-evidence is
       // lib/audit.ts's verifyChain, which recomputes every hash.
+      // _head carried no key restriction at all, so a full audit-entry
+      // payload - or a poisoned entryHash the next legitimate entry
+      // would chain off - was accepted as long as seq was right
+      // (red team round 1, RT-6).
       match /auditLog/_head {
+        function validHead(data) {
+          return data.keys().hasOnly(['seq', 'entryHash'])
+            && data.keys().hasAll(['seq', 'entryHash'])
+            && data.seq is int
+            && data.entryHash is string
+            && data.entryHash.size() == 64;
+        }
+
         allow read: if isTreatingProfessional(patientId);
-        allow create: if isTreatingProfessional(patientId) && request.resource.data.seq == 0;
+        allow create: if isTreatingProfessional(patientId)
+          && validHead(request.resource.data)
+          && request.resource.data.seq == 0;
         allow update: if isTreatingProfessional(patientId)
+          && validHead(request.resource.data)
           && request.resource.data.seq == resource.data.seq + 1;
         allow delete: if false;
       }
 
       match /auditLog/{entryId} {
         allow read: if isTreatingProfessional(patientId);
+        // Rules cannot verify entryHash, so they cannot stop a forged
+        // entry outright. They can stop the cheapest version of it: a
+        // negative or non-integer seq sorts ahead of the genuine first
+        // entry and permanently breaks verifyChain, with no way to
+        // delete it afterwards (red team round 1, RT-2). This narrows
+        // the vector; it does not close it, which is why verification
+        // on read is the real defence.
         allow create: if entryId != '_head'
           && isTreatingProfessional(patientId)
           && request.resource.data.actor == request.auth.uid
           && request.resource.data.keys().hasOnly(
-               ['seq', 'type', 'actor', 'objectId', 'summary', 'at', 'previousHash', 'entryHash', 'recordedAt']);
+               ['seq', 'type', 'actor', 'objectId', 'summary', 'at', 'previousHash', 'entryHash', 'recordedAt'])
+          && request.resource.data.keys().hasAll(
+               ['seq', 'type', 'actor', 'objectId', 'summary', 'at', 'previousHash', 'entryHash'])
+          && request.resource.data.seq is int
+          && request.resource.data.seq >= 0
+          && request.resource.data.entryHash is string
+          && request.resource.data.entryHash.size() == 64
+          && request.resource.data.summary is string
+          && request.resource.data.at is string;
         allow update, delete: if false; // append-only
       }
 

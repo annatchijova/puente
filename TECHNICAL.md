@@ -183,6 +183,41 @@ no emulator.** If the SDK routes a generation to the cloud, the document
 text reaches the Gemini Developer API even in local mode. Each generated
 draft reports which path actually ran, so check the badge.
 
+## Verification on read
+
+PUENTE has no server, so every guarantee is produced by a client and
+consumed by a client. A red-team pass found the consequence: the
+verbatim-span rule ran only in the client that *generated* a
+translation, and the seal only in the client that *wrote* a document,
+while the reader re-checked neither. A treating professional calling
+Firestore directly could store a translation citing a span that appears
+nowhere in the source, and the patient was shown it in the ordinary
+citation style with no warning.
+
+Firestore rules cannot close this — they have no hash primitive and no
+way to substring-match one document against another. So the checks live
+in `lib/verifyOnRead.ts` and run wherever a claim is displayed:
+
+- **Every citation is re-checked against the document.** A span absent
+  from the source, or ambiguous because it occurs twice, renders as
+  **Unverifiable** with the sentence struck through, in both the patient
+  view and the professional's provenance panel. Such a sentence is also
+  excluded from text-to-speech, the one surface where a listener cannot
+  see the warning beside the claim.
+- **Every document's seal is recomputed before it is called sealed.**
+  The digest shown is the one the reader computed; a mismatch says so.
+
+The rules were tightened alongside (`hasOnly` plus type assertions on
+documents and `auditLog/_head`, a non-negative-integer `seq`), but those
+narrow the vector rather than closing it. Verification on read is the
+actual defence, and `web/tests/redteam.rules.test.ts` keeps the
+adversarial cases from regressing.
+
+**What this still does not give you.** A verified span proves the quote
+is really in the document. It does not prove the sentence attached to it
+follows from the quote — a true quotation can sit beside a false claim,
+and no check here detects that.
+
 ## Known gaps — what has not been built
 
 Grouped by what a reader is most likely to assume is already there.
@@ -260,9 +295,13 @@ Grouped by what a reader is most likely to assume is already there.
 - The audit log's `seq` and hashes are computed client-side. Rules check
   who may append and that `seq` advances, but cannot verify a hash (no
   hash primitive in the rules language). Tamper-*evidence* comes from
-  `verifyChain` recomputing the chain on read — a reader who never runs
-  it learns nothing, and a writer who controls the client can write a
-  self-consistent chain from scratch.
+  `verifyChain` recomputing the chain on read. Two limits, both confirmed
+  experimentally: a chain **fabricated from scratch verifies clean**, so
+  the badge says "Chain internally consistent" and not "verified"; and a
+  single appended entry with an out-of-order `seq` breaks verification
+  for the whole chain, with no way to delete it afterwards. Rules now
+  reject negative and non-integer `seq`, which stops the cheapest version
+  of that, not all of it.
 
 **Scale and scope**
 - Single hospital, single Firestore project, no inter-institutional
