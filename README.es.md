@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="visual/logo-wordmark.png" alt="PUENTE" width="280">
+</p>
+
 # PUENTE
 
 **[English](README.md) · [Español](README.es.md) · [Technical README](TECHNICAL.md)**

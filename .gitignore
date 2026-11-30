@@ -20,3 +20,7 @@ serviceAccountKey.json
 # OS / editor
 .DS_Store
 *.swp
+
+# Raw full-screen app captures kept locally for the record; they carry a
+# lot of empty frame and are not useful as documentation until cropped.
+visual/[0-9].png
