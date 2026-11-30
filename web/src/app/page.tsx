@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useAuth } from "@/lib/AuthProvider";
 import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -52,6 +53,14 @@ export default function Home() {
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-14 sm:py-20">
         <section className="max-w-2xl">
+          <Image
+            src="/logo.png"
+            alt="PUENTE logo"
+            width={112}
+            height={112}
+            priority
+            className="mb-8 h-28 w-28 rounded-3xl"
+          />
           <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
             A shared clinical record that{" "}
             <span className="text-accent">shows its sources</span>

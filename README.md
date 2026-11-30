@@ -274,6 +274,26 @@ adversarial testing of the translation's source-span attribution, real
 multi-institution use). There is real work ahead before this could handle
 real patients.
 
+## Visual walkthrough
+
+![PUENTE screenshot 1](visual/1.png)
+
+![PUENTE screenshot 2](visual/2.png)
+
+![PUENTE screenshot 3](visual/3.png)
+
+![PUENTE screenshot 4](visual/4.png)
+
+![PUENTE screenshot 5](visual/5.png)
+
+![PUENTE screenshot 6](visual/6.png)
+
+![PUENTE screenshot 7](visual/7.png)
+
+![PUENTE screenshot 8](visual/8.png)
+
+![PUENTE screenshot 9](visual/9.png)
+
 ## License
 
 Apache License 2.0 — see [`LICENSE`](LICENSE).

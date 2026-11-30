@@ -289,6 +289,26 @@ testing adversarial más amplio de la atribución por span de la traducción,
 uso real multi-institucional). Queda trabajo real por delante antes de que
 esto pueda manejar pacientes reales.
 
+## Recorrido visual
+
+![Captura de PUENTE 1](visual/1.png)
+
+![Captura de PUENTE 2](visual/2.png)
+
+![Captura de PUENTE 3](visual/3.png)
+
+![Captura de PUENTE 4](visual/4.png)
+
+![Captura de PUENTE 5](visual/5.png)
+
+![Captura de PUENTE 6](visual/6.png)
+
+![Captura de PUENTE 7](visual/7.png)
+
+![Captura de PUENTE 8](visual/8.png)
+
+![Captura de PUENTE 9](visual/9.png)
+
 ## Licencia
 
 Apache License 2.0 — ver [`LICENSE`](LICENSE).
