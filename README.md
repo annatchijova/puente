@@ -82,23 +82,30 @@ The full capability and gap list is in
 
 ## On the interface being plain
 
-The visual restraint is a decision, not an unfinished state.
+The design and the frontend of this software are plain on purpose.
 
-PUENTE is read by someone who has just been handed a result they do not
-understand, or by a professional moving through a list of patients.
-Both are already carrying load. Animation, saturated colour, badges
-competing for attention and density for its own sake all cost something
-in that context, and what they cost is attention that should be on the
-document.
+I am disabled. I have ADHD and I am autistic, and a lot of stimulus
+confuses me. Buttons, colours, all of it is surface area for cognitive
+load. The system is built to spare the person that extra work — which
+is also why it can be used by someone of any age, and why that is an
+advantage for older adults as well.
 
-So: one accent colour, semantic colour reserved for status and never
-decoration, severity always carried by text so a badge is never only a
-colour, and collapsed sections wherever detail is optional. The most
-visually prominent thing on a record is the clinical text itself.
+It seemed especially important here, because when we are facing a
+medical situation we are often under fear, stress and uncertainty. I
+did not want cheerful or loud colours.
+
+In practice that means: one accent colour; semantic colour reserved for
+status and never used as decoration; severity always carried by the
+text, so a badge is never only a colour; and collapsed sections
+wherever the detail is optional. The most visually prominent thing on a
+record is the clinical text itself.
 
 Where the interface is loud, it is deliberate — an unverifiable
-citation, a broken seal, an overdue order. Keeping everything else quiet
-is what makes those legible.
+citation, a broken seal, an overdue order. Keeping everything else
+quiet is what makes those legible.
+
+I chose Apache 2.0, as I do in almost all of my repositories, so that
+anyone can use it and modify it however they prefer.
 
 ## Why not just summarize the PDF
 

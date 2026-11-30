@@ -85,24 +85,31 @@ La lista completa de capacidades y faltantes está en
 
 ## Sobre que la interfaz sea sobria
 
-La contención visual es una decisión, no un estado inacabado.
+El diseño y el frontend de este software son sobrios a propósito.
 
-A PUENTE lo lee alguien a quien acaban de entregarle un resultado que no
-entiende, o una profesional atravesando una lista de pacientes. Las dos
-ya vienen cargadas. La animación, el color saturado, los badges
-compitiendo por atención y la densidad porque sí tienen un costo en ese
-contexto, y lo que cuestan es atención que debería estar en el
-documento.
+Soy discapacitada. Tengo TDAH y soy autista, y muchos estímulos me
+confunden. Los botones, los colores, todo eso es superficie de carga
+cognitiva. El sistema está pensado justamente para evitarle a la
+persona ese trabajo extra — que es también lo que hace que pueda usarlo
+alguien de cualquier edad, y lo que lo vuelve una ventaja para los
+adultos mayores.
 
-Entonces: un solo color de acento, color semántico reservado para estado
-y nunca decorativo, la severidad siempre dicha con texto para que un
-badge no sea nunca solo un color, y secciones colapsadas donde el
-detalle es opcional. Lo más prominente de un expediente es el texto
-clínico mismo.
+Me pareció especialmente importante acá porque, cuando nos enfrentamos
+a una situación médica, muchas veces estamos bajo miedo, estrés e
+incertidumbre. No quería colores alegres ni chillones.
+
+En la práctica eso significa: un solo color de acento; color semántico
+reservado para estado y nunca decorativo; la severidad dicha siempre
+con texto, para que un badge no sea nunca solo un color; y secciones
+colapsadas donde el detalle es opcional. Lo más prominente de un
+expediente es el texto clínico mismo.
 
 Donde la interfaz grita, es a propósito — una cita no verificable, un
 sello roto, una orden vencida. Mantener todo lo demás callado es lo que
 los vuelve legibles.
+
+Elegí Apache 2.0, como en casi todos mis repositorios, para que
+cualquiera pueda usarlo y modificarlo a su gusto.
 
 ## Por qué no alcanza con resumir el PDF
 
