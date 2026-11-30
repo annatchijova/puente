@@ -54,6 +54,50 @@ The reverse direction works too: a patient describing symptoms in plain
 language gets structured into a draft note for the professional to review.
 It is never auto-promoted into a diagnosis or a confirmed finding.
 
+## Visual walkthrough
+
+![PUENTE screenshot 1](visual/1.png)
+
+![PUENTE screenshot 2](visual/2.png)
+
+![PUENTE screenshot 3](visual/3.png)
+
+![PUENTE screenshot 4](visual/4.png)
+
+![PUENTE screenshot 5](visual/5.png)
+
+![PUENTE screenshot 6](visual/6.png)
+
+![PUENTE screenshot 7](visual/7.png)
+
+![PUENTE screenshot 8](visual/8.png)
+
+![PUENTE screenshot 9](visual/9.png)
+
+## Why not just summarize the PDF
+
+| Typical PDF / chatbot summarizer | PUENTE |
+|---|---|
+| Explains one document in isolation | Links orders, results, reports, and reviews across specialists for the same patient |
+| Can state things the source doesn't actually say | Every generated sentence cites a source span; unjustified claims are flagged, not produced |
+| Patient carries the papers between doctors | The record follows the patient — no professional depends on them to relay it |
+| One-way: document → explanation | Bidirectional — also structures patient-reported symptoms into a note for review |
+| No record of who reviewed what | A second opinion attaches with its own authorship and timestamp, preserved alongside the original |
+
+## How it works, briefly
+
+- **Firebase AI Logic hybrid inference** generates the translation: Gemini
+  Nano running on-device in Chrome when available, falling back to the
+  Gemini Developer API in the cloud otherwise — the same feature either
+  way, demonstrating both paths rather than only the cloud one.
+- Every document is sealed at write time (hashed, authored, timestamped) in
+  **Firestore**, so a generated sentence can always be traced back to it.
+- Role-based access means a professional currently treating the patient can
+  see the shared record; the patient can read their own.
+
+Full architecture, the language decision, and the level-by-level build plan
+are in the **[Technical README](TECHNICAL.md)**.
+
 ## What it can read today
 
 Narrowly, and worth knowing before you try it:
@@ -110,55 +154,6 @@ quiet is what makes those legible.
 
 I chose Apache 2.0, as I do in almost all of my repositories, so that
 anyone can use it and modify it however they prefer.
-
-## Why not just summarize the PDF
-
-| Typical PDF / chatbot summarizer | PUENTE |
-|---|---|
-| Explains one document in isolation | Links orders, results, reports, and reviews across specialists for the same patient |
-| Can state things the source doesn't actually say | Every generated sentence cites a source span; unjustified claims are flagged, not produced |
-| Patient carries the papers between doctors | The record follows the patient — no professional depends on them to relay it |
-| One-way: document → explanation | Bidirectional — also structures patient-reported symptoms into a note for review |
-| No record of who reviewed what | A second opinion attaches with its own authorship and timestamp, preserved alongside the original |
-
-## How it works, briefly
-
-- **Firebase AI Logic hybrid inference** generates the translation: Gemini
-  Nano running on-device in Chrome when available, falling back to the
-  Gemini Developer API in the cloud otherwise — the same feature either
-  way, demonstrating both paths rather than only the cloud one.
-- Every document is sealed at write time (hashed, authored, timestamped) in
-  **Firestore**, so a generated sentence can always be traced back to it.
-- Role-based access means a professional currently treating the patient can
-  see the shared record; the patient can read their own.
-
-Full architecture, the language decision, and the level-by-level build plan
-are in the **[Technical README](TECHNICAL.md)**.
-
-## Scope for this build
-
-A single hospital, with fictional patients and professionals for the demo
-— not an inter-institutional network. See
-[`docs/levels.md`](docs/levels.md) for what each build level adds.
-
-## Repository
-
-```
-puente/
-├── web/           # Next.js app: shared record UI, translation UI, Firebase AI Logic
-├── docs/          # language decision and level-by-level build plan
-├── TECHNICAL.md   # architecture, data model, authority boundaries, limitations
-└── LICENSE        # Apache 2.0
-```
-
-## Status
-
-Levels 1 through 6 are built and verified end-to-end — shared record with
-provenance, traceable translation, order tracking, peer review, patient
-view and accessibility, and clinical observability (documentary
-contradiction flagging, an explainability/provenance panel, and a
-tamper-evident audit trail). See [`docs/levels.md`](docs/levels.md) for
-what each level adds. Data used anywhere in this repo is fictional.
 
 ## Run it yourself
 
@@ -262,6 +257,21 @@ in [`TECHNICAL.md`](TECHNICAL.md#verification-on-read).
 sign-in page lists the fictional demo accounts. Fictional data only; see
 the warning above about putting anything real into it.
 
+## Status
+
+Levels 1 through 6 are built and verified end-to-end — shared record with
+provenance, traceable translation, order tracking, peer review, patient
+view and accessibility, and clinical observability (documentary
+contradiction flagging, an explainability/provenance panel, and a
+tamper-evident audit trail). See [`docs/levels.md`](docs/levels.md) for
+what each level adds. Data used anywhere in this repo is fictional.
+
+## Scope for this build
+
+A single hospital, with fictional patients and professionals for the demo
+— not an inter-institutional network. See
+[`docs/levels.md`](docs/levels.md) for what each build level adds.
+
 ## A note on where this stands
 
 This has only ever been exercised against fictional patients, professionals,
@@ -274,25 +284,15 @@ adversarial testing of the translation's source-span attribution, real
 multi-institution use). There is real work ahead before this could handle
 real patients.
 
-## Visual walkthrough
+## Repository
 
-![PUENTE screenshot 1](visual/1.png)
-
-![PUENTE screenshot 2](visual/2.png)
-
-![PUENTE screenshot 3](visual/3.png)
-
-![PUENTE screenshot 4](visual/4.png)
-
-![PUENTE screenshot 5](visual/5.png)
-
-![PUENTE screenshot 6](visual/6.png)
-
-![PUENTE screenshot 7](visual/7.png)
-
-![PUENTE screenshot 8](visual/8.png)
-
-![PUENTE screenshot 9](visual/9.png)
+```
+puente/
+├── web/           # Next.js app: shared record UI, translation UI, Firebase AI Logic
+├── docs/          # language decision and level-by-level build plan
+├── TECHNICAL.md   # architecture, data model, authority boundaries, limitations
+└── LICENSE        # Apache 2.0
+```
 
 ## License
 

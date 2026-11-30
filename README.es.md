@@ -55,6 +55,51 @@ síntomas con palabras cotidianas obtiene una nota estructurada para que el
 profesional la revise. Nunca se convierte automáticamente en diagnóstico ni
 en hallazgo confirmado.
 
+## Recorrido visual
+
+![Captura de PUENTE 1](visual/1.png)
+
+![Captura de PUENTE 2](visual/2.png)
+
+![Captura de PUENTE 3](visual/3.png)
+
+![Captura de PUENTE 4](visual/4.png)
+
+![Captura de PUENTE 5](visual/5.png)
+
+![Captura de PUENTE 6](visual/6.png)
+
+![Captura de PUENTE 7](visual/7.png)
+
+![Captura de PUENTE 8](visual/8.png)
+
+![Captura de PUENTE 9](visual/9.png)
+
+## Por qué no alcanza con resumir el PDF
+
+| Resumidor de PDF / chatbot típico | PUENTE |
+|---|---|
+| Explica un documento aislado | Relaciona órdenes, resultados, informes y revisiones de distintos profesionales de la misma paciente |
+| Puede afirmar algo que la fuente no dice | Cada frase generada cita un fragmento fuente; lo no justificado se señala, no se produce |
+| La paciente lleva los papeles entre médicos | El expediente sigue a la paciente — ningún profesional depende de que ella lo transmita |
+| Una sola dirección: documento → explicación | Bidireccional — también estructura los síntomas relatados por la paciente en una nota para revisión |
+| No queda registro de quién revisó qué | Una segunda opinión se adjunta con su propia autoría y fecha, conservada junto a la original |
+
+## Cómo funciona, en resumen
+
+- **Firebase AI Logic hybrid inference** genera la traducción: Gemini Nano
+  corriendo on-device en Chrome cuando está disponible, con fallback a
+  la Gemini Developer API en la nube cuando no — la misma función por los dos caminos,
+  para demostrar ambos y no solo el de la nube.
+- Cada documento se sella al escribirse (hash, autoría, timestamp) en
+  **Firestore**, así una frase generada siempre puede rastrearse hasta él.
+- El acceso por rol determina que un profesional tratante vea el expediente
+  compartido; la paciente puede leer el suyo.
+
+La arquitectura completa, la decisión de lenguaje, y el plan de
+construcción por niveles están en el **[Technical README](TECHNICAL.md)**
+(en inglés).
+
 ## Qué puede leer hoy
 
 Acotado a propósito, y conviene saberlo antes de probarlo:
@@ -114,57 +159,6 @@ los vuelve legibles.
 
 Elegí Apache 2.0, como en casi todos mis repositorios, para que
 cualquiera pueda usarlo y modificarlo a su gusto.
-
-## Por qué no alcanza con resumir el PDF
-
-| Resumidor de PDF / chatbot típico | PUENTE |
-|---|---|
-| Explica un documento aislado | Relaciona órdenes, resultados, informes y revisiones de distintos profesionales de la misma paciente |
-| Puede afirmar algo que la fuente no dice | Cada frase generada cita un fragmento fuente; lo no justificado se señala, no se produce |
-| La paciente lleva los papeles entre médicos | El expediente sigue a la paciente — ningún profesional depende de que ella lo transmita |
-| Una sola dirección: documento → explicación | Bidireccional — también estructura los síntomas relatados por la paciente en una nota para revisión |
-| No queda registro de quién revisó qué | Una segunda opinión se adjunta con su propia autoría y fecha, conservada junto a la original |
-
-## Cómo funciona, en resumen
-
-- **Firebase AI Logic hybrid inference** genera la traducción: Gemini Nano
-  corriendo on-device en Chrome cuando está disponible, con fallback a
-  la Gemini Developer API en la nube cuando no — la misma función por los dos caminos,
-  para demostrar ambos y no solo el de la nube.
-- Cada documento se sella al escribirse (hash, autoría, timestamp) en
-  **Firestore**, así una frase generada siempre puede rastrearse hasta él.
-- El acceso por rol determina que un profesional tratante vea el expediente
-  compartido; la paciente puede leer el suyo.
-
-La arquitectura completa, la decisión de lenguaje, y el plan de
-construcción por niveles están en el **[Technical README](TECHNICAL.md)**
-(en inglés).
-
-## Alcance de esta construcción
-
-Un solo hospital, con pacientes y profesionales ficticios para la demo —
-no una red inter-institucional. Ver
-[`docs/levels.md`](docs/levels.md) para lo que agrega cada nivel.
-
-## Repositorio
-
-```
-puente/
-├── web/           # app Next.js: expediente compartido, traducción, Firebase AI Logic
-├── docs/          # decisión de lenguaje y plan de niveles
-├── TECHNICAL.md   # arquitectura, modelo de datos, límites de autoridad, limitaciones
-└── LICENSE        # Apache 2.0
-```
-
-## Estado
-
-Los niveles 1 a 6 están construidos y verificados de punta a punta:
-expediente compartido con proveniencia, traducción trazable, seguimiento de
-órdenes, segunda opinión entre pares, vista del paciente con accesibilidad,
-y observabilidad clínica (marcado de contradicciones documentales, un panel
-de explicabilidad/proveniencia, y un registro de auditoría a prueba de
-manipulación). Ver [`docs/levels.md`](docs/levels.md) para el detalle de
-cada nivel. Los datos usados en este repositorio son ficticios.
 
 ## Correrlo vos misma
 
@@ -277,6 +271,22 @@ inglés).
 pantalla de login lista las cuentas ficticias de demo. Solo datos
 ficticios; ver arriba la advertencia sobre poner algo real ahí.
 
+## Estado
+
+Los niveles 1 a 6 están construidos y verificados de punta a punta:
+expediente compartido con proveniencia, traducción trazable, seguimiento de
+órdenes, segunda opinión entre pares, vista del paciente con accesibilidad,
+y observabilidad clínica (marcado de contradicciones documentales, un panel
+de explicabilidad/proveniencia, y un registro de auditoría a prueba de
+manipulación). Ver [`docs/levels.md`](docs/levels.md) para el detalle de
+cada nivel. Los datos usados en este repositorio son ficticios.
+
+## Alcance de esta construcción
+
+Un solo hospital, con pacientes y profesionales ficticios para la demo —
+no una red inter-institucional. Ver
+[`docs/levels.md`](docs/levels.md) para lo que agrega cada nivel.
+
 ## Una nota sobre en qué estado está esto
 
 Esto solo se probó con pacientes, profesionales y documentos ficticios —
@@ -289,25 +299,15 @@ testing adversarial más amplio de la atribución por span de la traducción,
 uso real multi-institucional). Queda trabajo real por delante antes de que
 esto pueda manejar pacientes reales.
 
-## Recorrido visual
+## Repositorio
 
-![Captura de PUENTE 1](visual/1.png)
-
-![Captura de PUENTE 2](visual/2.png)
-
-![Captura de PUENTE 3](visual/3.png)
-
-![Captura de PUENTE 4](visual/4.png)
-
-![Captura de PUENTE 5](visual/5.png)
-
-![Captura de PUENTE 6](visual/6.png)
-
-![Captura de PUENTE 7](visual/7.png)
-
-![Captura de PUENTE 8](visual/8.png)
-
-![Captura de PUENTE 9](visual/9.png)
+```
+puente/
+├── web/           # app Next.js: expediente compartido, traducción, Firebase AI Logic
+├── docs/          # decisión de lenguaje y plan de niveles
+├── TECHNICAL.md   # arquitectura, modelo de datos, límites de autoridad, limitaciones
+└── LICENSE        # Apache 2.0
+```
 
 ## Licencia
 
